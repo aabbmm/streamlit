@@ -297,8 +297,8 @@ with right:
         xa = np.linspace(-8, 8, 2001)
         p = safe_pdf(distA, xa); q = safe_pdf(distB, xa)
         p = np.maximum(p, 1e-300); q = np.maximum(q, 1e-300)
-        p /= np.trapz(p, xa); q /= np.trapz(q, xa)
-        kl = np.trapz(p * (np.log(p) - np.log(q)), xa)
+        p /= np.trapezoid(p, xa); q /= np.trapezoid(q, xa)
+        kl = np.trapezoid(p * (np.log(p) - np.log(q)), xa)
     else:
         # Map to discrete supports
         if specA["kind"] == "discrete":
@@ -306,22 +306,22 @@ with right:
             p = distA.pmf(supA) if distA is not None else discrete_exponential_pmf(supA, families[famA]["params"]["nu"]["default"])
         else:
             xa = np.linspace(-8, 8, 2001)
-            p = safe_pdf(distA, xa); p /= np.trapz(p, xa)
+            p = safe_pdf(distA, xa); p /= np.trapezoid(p, xa)
             supA = xa
         if specB["kind"] == "discrete":
             supB = families[famB]["support"]({k: v["default"] for k, v in families[famB]["params"].items()})
             q = distB.pmf(supB) if distB is not None else discrete_exponential_pmf(supB, families[famB]["params"]["nu"]["default"])
         else:
             xb = np.linspace(-8, 8, 2001)
-            q = safe_pdf(distB, xb); q /= np.trapz(q, xb)
+            q = safe_pdf(distB, xb); q /= np.trapezoid(q, xb)
             supB = xb
         # Coerce onto common grid via interpolation
         common = np.linspace(min(np.min(supA), np.min(supB)), max(np.max(supA), np.max(supB)), 2001)
         p = np.interp(common, supA, p) if len(supA) > 1 else np.zeros_like(common)
         q = np.interp(common, supB, q) if len(supB) > 1 else np.zeros_like(common)
         p = np.maximum(p, 1e-300); q = np.maximum(q, 1e-300)
-        p /= np.trapz(p, common); q /= np.trapz(q, common)
-        kl = np.trapz(p * (np.log(p) - np.log(q)), common)
+        p /= np.trapezoid(p, common); q /= np.trapezoid(q, common)
+        kl = np.trapezoid(p * (np.log(p) - np.log(q)), common)
 
     st.write(f"**KL(P‖Q)** ≈ {float(kl):.6f}")
     st.caption("Defaults used for comparison; adjust in the main panel to study shapes first, then compare here.")
